@@ -1,8 +1,8 @@
 /* Service worker: la app funciona sin conexión. Cambiar VERSION en cada actualización. */
 'use strict';
-const VERSION = 'bingo-monstruos-v3';
+const VERSION = 'bingo-monstruos-v4';
 const FICHEROS = [
-  './', 'index.html', 'estilos.css?v=3', 'monstruos.js?v=3', 'app.js?v=3',
+  './', 'index.html', 'estilos.css?v=4', 'monstruos.js?v=4', 'app.js?v=4',
   'manifest.webmanifest', 'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/icono-maskable-512.png'
 ];
 

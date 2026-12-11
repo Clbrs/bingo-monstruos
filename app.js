@@ -304,13 +304,17 @@
     if (girando) return;
     inicioPulsado = performance.now();
     botonReiniciar.classList.add('pulsando');
+    seguirPulsado();
+  }
+  function seguirPulsado() {
     const paso = (t) => {
       if (!inicioPulsado) return;
       const p = Math.min(1, (t - inicioPulsado) / MANTENER_REINICIO);
-      pintarAnillo(p);
+      if (p > 0.12) pintarAnillo(p);
       if (p >= 1) { cancelarPulsado(); reiniciar(); return; }
       marcoPulsado = requestAnimationFrame(paso);
     };
+    cancelAnimationFrame(marcoPulsado);
     marcoPulsado = requestAnimationFrame(paso);
   }
   function cancelarPulsado() {
@@ -381,11 +385,22 @@
       if (k !== 'Enter' && k !== ' ' && k !== 'MediaPlayPause') return;
       e.preventDefault();
       if (foco === 2) {
-        // Al mantener OK, Android TV manda una ráfaga de «pulsar/soltar»: mientras sigan llegando
-        // pulsaciones seguidas (menos de 450 ms entre ellas) cuenta como mantener pulsado.
+        // En la tele se reinicia con 4 pulsaciones seguidas de OK (o manteniéndolo, si el mando
+        // lo permite): Android TV no siempre manda una pulsación mantenida limpia.
+        if (!e.repeat && !okPulsado) {
+          ctx();
+          const ahora = performance.now();
+          toquesReinicio = (ahora - ultimoToqueReinicio < 2500) ? toquesReinicio + 1 : 1;
+          ultimoToqueReinicio = ahora;
+          clearTimeout(olvidarToques);
+          if (toquesReinicio >= TOQUES_REINICIO) { toquesReinicio = 0; cancelarPulsado(); reiniciar(); okPulsado = true; return; }
+          pintarAnillo(toquesReinicio / TOQUES_REINICIO);
+          botonReiniciar.classList.add('pulsando');
+          olvidarToques = setTimeout(() => { toquesReinicio = 0; if (!inicioPulsado) { pintarAnillo(0); botonReiniciar.classList.remove('pulsando'); } }, 2500);
+        }
         okPulsado = true;
         clearTimeout(soltarReinicio);
-        if (!inicioPulsado) { ctx(); empezarPulsado(e); }
+        if (!inicioPulsado && !girando) { inicioPulsado = performance.now(); seguirPulsado(); }
         return;
       }
       if (e.repeat || okPulsado) return;   // mantener OK no repite la acción
@@ -394,11 +409,20 @@
       if (foco === 0) tirar();
       else alternarSonido();
     });
-    let soltarReinicio = 0;
+    let soltarReinicio = 0, toquesReinicio = 0, ultimoToqueReinicio = 0, olvidarToques = 0;
+    const TOQUES_REINICIO = 4;
     document.addEventListener('keyup', (e) => {
       if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'MediaPlayPause') return;
       okPulsado = false;
-      if (foco === 2) { clearTimeout(soltarReinicio); soltarReinicio = setTimeout(cancelarPulsado, 450); }
+      if (foco === 2) {
+        clearTimeout(soltarReinicio);
+        // al soltar se para el tiempo de «mantener», pero el anillo conserva las pulsaciones contadas
+        soltarReinicio = setTimeout(() => {
+          inicioPulsado = 0; cancelAnimationFrame(marcoPulsado);
+          pintarAnillo(toquesReinicio / TOQUES_REINICIO);
+          if (!toquesReinicio) botonReiniciar.classList.remove('pulsando');
+        }, 450);
+      }
     });
     // «Atrás» del mando: sale de la app (la llama el envoltorio de Android TV)
     window.atrasTV = () => false;
