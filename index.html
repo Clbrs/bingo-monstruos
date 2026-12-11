@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2E2A47">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Bingo de monstruos</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-192.png">
+<link rel="stylesheet" href="estilos.css?v=1">
+</head>
+<body>
+<main class="app">
+  <!-- Mitad izquierda: el bombo -->
+  <section class="escenario" id="escenario" aria-label="Bombo">
+    <div class="vista vista-bolsa" id="vistaBolsa">
+      <div class="bolsa" id="bolsa"></div>
+      <div class="dedo" id="dedo"></div>
+    </div>
+    <div class="vista vista-carrusel oculta" id="vistaCarrusel">
+      <div class="ventana"><div class="tira" id="tira"></div></div>
+      <div class="marco-centro"></div>
+    </div>
+    <div class="vista vista-actual oculta" id="vistaActual">
+      <div class="actual" id="actual"></div>
+    </div>
+    <div class="vista vista-fin oculta" id="vistaFin">
+      <div class="trofeo" id="trofeo"></div>
+    </div>
+  </section>
+
+  <!-- Mitad derecha: todas las figuras del bombo -->
+  <section class="tablero" aria-label="Figuras">
+    <header class="contadores">
+      <div class="contador" id="contSalidas"></div>
+      <div class="contador" id="contFaltan"></div>
+      <button class="boton-sonido" id="botonSonido" type="button" aria-label="Sonido"></button>
+      <button class="boton-reiniciar" id="botonReiniciar" type="button" aria-label="Nueva partida (mantener pulsado)"></button>
+    </header>
+    <div class="rejilla" id="rejilla"></div>
+  </section>
+</main>
+<div class="girar" id="girar" aria-hidden="true"></div>
+<div class="confeti" id="confeti" aria-hidden="true"></div>
+<script src="monstruos.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

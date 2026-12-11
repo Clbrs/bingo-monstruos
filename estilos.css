@@ -1,0 +1,113 @@
+/* Bingo de figuras monstruo · tablet en horizontal */
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: #3A3166;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none;
+  touch-action: manipulation;
+  font-family: "Trebuchet MS", "Nunito", system-ui, sans-serif;
+}
+button { font: inherit; border: 0; background: none; padding: 0; cursor: pointer; color: inherit; }
+
+.app {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 2vmin;
+  height: 100vh; height: 100dvh; padding: 2vmin;
+}
+
+/* ---------- Mitad izquierda: el bombo ---------- */
+.escenario {
+  position: relative; overflow: hidden; border-radius: 4vmin;
+  background: radial-gradient(circle at 50% 45%, #FFF9EC 0%, #FFE9C2 100%);
+  box-shadow: inset 0 -1vmin 0 rgba(0,0,0,.08);
+  cursor: pointer;
+}
+.vista { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.oculta { display: none; }
+
+.bolsa { width: min(34vw, 66vh); height: min(34vw, 66vh); animation: balanceo 2.4s ease-in-out infinite; }
+.bolsa svg, .trofeo svg, .dedo svg { width: 100%; height: 100%; display: block; }
+@keyframes balanceo { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg) scale(1.03); } }
+.dedo { position: absolute; width: 12vmin; height: 12vmin; right: 12%; bottom: 10%; animation: toque 1.4s ease-in-out infinite; pointer-events: none; }
+@keyframes toque { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-1.5vmin,-1.5vmin) scale(.9); } }
+
+.ventana { position: absolute; left: 0; right: 0; top: 50%; height: var(--item, 30vmin); transform: translateY(-50%); overflow: hidden; }
+.ventana::before, .ventana::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 22%; z-index: 2; pointer-events: none;
+}
+.ventana::before { left: 0; background: linear-gradient(90deg, #FFEFD3, rgba(255,239,211,0)); }
+.ventana::after { right: 0; background: linear-gradient(-90deg, #FFEFD3, rgba(255,239,211,0)); }
+.tira { position: absolute; left: 0; top: 0; height: 100%; display: flex; will-change: transform; }
+.tira .monstruo { width: var(--item, 30vmin); height: var(--item, 30vmin); flex: none; padding: 1.5vmin; }
+.marco-centro {
+  position: absolute; left: 50%; top: 50%; width: calc(var(--item, 30vmin) * 1.04); height: calc(var(--item, 30vmin) * 1.04);
+  transform: translate(-50%, -50%); border: 1.1vmin solid #FFB020; border-radius: 4vmin; pointer-events: none;
+  box-shadow: 0 0 0 .6vmin #fff, 0 0 4vmin rgba(255,176,32,.6);
+}
+
+.actual { width: min(44vw, 84vh); height: min(44vw, 84vh); }
+.actual svg { width: 100%; height: 100%; display: block; }
+.actual.entra { animation: aparece .55s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes aparece { from { transform: scale(.55) rotate(-8deg); } to { transform: scale(1) rotate(0); } }
+.actual.baila svg { animation: baile 1.6s ease-in-out .6s infinite; }
+@keyframes baile { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+
+.trofeo { width: min(38vw, 72vh); height: min(38vw, 72vh); animation: aparece .7s cubic-bezier(.2,1.6,.4,1) both; }
+
+/* ---------- Mitad derecha: tablero ---------- */
+.tablero {
+  display: flex; flex-direction: column; gap: 1.6vmin; min-height: 0;
+  background: #FFFFFF; border-radius: 4vmin; padding: 2vmin;
+}
+.contadores { display: flex; align-items: center; gap: 2vmin; height: 12vmin; flex: none; }
+.contador {
+  display: flex; align-items: center; gap: 1.2vmin; height: 100%;
+  padding: 0 2.2vmin 0 1.2vmin; border-radius: 6vmin; background: #F3EFFC;
+  font-weight: 800; font-size: 7vmin; color: #2E2A47; line-height: 1;
+}
+.contador svg { width: 9vmin; height: 9vmin; flex: none; }
+.contador .numero { min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
+.boton-sonido, .boton-reiniciar { width: 11vmin; height: 11vmin; border-radius: 50%; background: #F3EFFC; flex: none; position: relative; }
+.boton-sonido { margin-left: auto; }
+.boton-sonido svg, .boton-reiniciar svg { width: 100%; height: 100%; display: block; }
+.boton-reiniciar .anillo { transition: none; }
+.boton-reiniciar.pulsando { background: #FFE6D6; }
+
+.rejilla { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.rejilla-interior { display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(6, 1fr); gap: .9vmin; }
+.celda { position: relative; border-radius: 1.6vmin; background: #F6F3FB; }
+.celda .monstruo { width: 100%; height: 100%; display: block; transition: opacity .4s, filter .4s; }
+.celda.salida .monstruo { opacity: .38; filter: grayscale(.5); }
+.celda.salida::before, .celda.salida::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 92%; height: 13%;
+  background: #E5323F; border-radius: 99px; box-shadow: 0 0 0 .35vmin #fff;
+  transform: translate(-50%, -50%) rotate(45deg) scaleX(1);
+}
+.celda.salida::after { transform: translate(-50%, -50%) rotate(-45deg) scaleX(1); }
+.celda.nueva::before { animation: tacha1 .45s ease-out both; }
+.celda.nueva::after { animation: tacha2 .45s .2s ease-out both; }
+@keyframes tacha1 { from { transform: translate(-50%, -50%) rotate(45deg) scaleX(0); } to { transform: translate(-50%, -50%) rotate(45deg) scaleX(1); } }
+@keyframes tacha2 { from { transform: translate(-50%, -50%) rotate(-45deg) scaleX(0); } to { transform: translate(-50%, -50%) rotate(-45deg) scaleX(1); } }
+.celda.ultima { background: #FFE3A3; box-shadow: 0 0 0 .5vmin #FFB020; }
+
+/* ---------- Avisos ---------- */
+.girar { display: none; }
+@media (orientation: portrait) {
+  .girar {
+    display: flex; position: fixed; inset: 0; z-index: 50; align-items: center; justify-content: center;
+    background: #3A3166;
+  }
+  .girar svg { width: 40vmin; height: 40vmin; animation: gira 2s ease-in-out infinite; }
+}
+@keyframes gira { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+
+.confeti { position: fixed; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
+.confeti i {
+  position: absolute; top: -4vmin; width: 2vmin; height: 3vmin; border-radius: .5vmin;
+  animation: cae var(--t, 2.5s) linear var(--d, 0s) forwards;
+}
+@keyframes cae { to { transform: translate(var(--x, 0), 110vh) rotate(var(--r, 540deg)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .bolsa, .dedo, .actual.baila svg, .girar svg { animation: none; }
+}
