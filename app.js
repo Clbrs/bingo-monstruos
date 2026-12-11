@@ -288,12 +288,19 @@
     setTimeout(() => { capa.textContent = ''; }, 5200);
   }
 
+  function alternarSonido() {
+    sonidoActivo = !sonidoActivo;
+    try { localStorage.setItem(CLAVE_SONIDO, sonidoActivo ? 'si' : 'no'); } catch (e) { /* nada */ }
+    pintarBotonSonido();
+    if (sonidoActivo) sonidoPremio();
+  }
+
   /* ---------- Reiniciar (mantener pulsado) ---------- */
   let inicioPulsado = 0, marcoPulsado = 0;
   function anillo() { return botonReiniciar.querySelector('.anillo'); }
   function pintarAnillo(p) { anillo().setAttribute('stroke-dashoffset', String(276.5 * (1 - p))); }
   function empezarPulsado(e) {
-    e.preventDefault();
+    if (e && e.preventDefault) e.preventDefault();
     if (girando) return;
     inicioPulsado = performance.now();
     botonReiniciar.classList.add('pulsando');
@@ -345,21 +352,51 @@
   }
 
   /* ---------- Eventos ---------- */
-  escenario.addEventListener('pointerdown', (e) => {
-    if (e.button > 0) return;
-    ctx();
-    pantallaCompleta();
-    mantenerEncendida();
-    tirar();
-  });
-  botonSonido.addEventListener('click', () => {
-    sonidoActivo = !sonidoActivo;
-    try { localStorage.setItem(CLAVE_SONIDO, sonidoActivo ? 'si' : 'no'); } catch (e) { /* nada */ }
-    pintarBotonSonido();
-    if (sonidoActivo) sonidoPremio();
-  });
-  botonReiniciar.addEventListener('pointerdown', empezarPulsado);
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => botonReiniciar.addEventListener(ev, cancelarPulsado));
+  // En la tele (?tv=1) no hay pantalla táctil: se juega con el mando (flechas y OK).
+  // Android TV mete toques simulados al mantener OK, así que allí no se escuchan los toques.
+  const modoTV = new URLSearchParams(location.search).has('tv');
+
+  if (!modoTV) {
+    escenario.addEventListener('pointerdown', (e) => {
+      if (e.button > 0) return;
+      ctx();
+      pantallaCompleta();
+      mantenerEncendida();
+      tirar();
+    });
+    botonSonido.addEventListener('click', alternarSonido);
+    botonReiniciar.addEventListener('pointerdown', empezarPulsado);
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => botonReiniciar.addEventListener(ev, cancelarPulsado));
+  } else {
+    document.body.classList.add('modo-tv');
+    const objetivos = [escenario, botonSonido, botonReiniciar];
+    let foco = 0;
+    let okPulsado = false;
+    const pintarFoco = () => objetivos.forEach((el, i) => el.classList.toggle('foco-tv', i === foco));
+    pintarFoco();
+    document.addEventListener('keydown', (e) => {
+      const k = e.key;
+      if (k === 'ArrowRight' || k === 'ArrowDown') { e.preventDefault(); if (!okPulsado) { foco = Math.min(objetivos.length - 1, foco + 1); pintarFoco(); } return; }
+      if (k === 'ArrowLeft' || k === 'ArrowUp') { e.preventDefault(); if (!okPulsado) { foco = Math.max(0, foco - 1); pintarFoco(); } return; }
+      if (k !== 'Enter' && k !== ' ' && k !== 'MediaPlayPause') return;
+      e.preventDefault();
+      if (e.repeat || okPulsado) return;   // mantener OK no repite la acción
+      okPulsado = true;
+      ctx();
+      if (foco === 0) tirar();
+      else if (foco === 1) alternarSonido();
+      else empezarPulsado(e);
+    });
+    document.addEventListener('keyup', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'MediaPlayPause') return;
+      okPulsado = false;
+      if (foco === 2) cancelarPulsado();
+    });
+    // «Atrás» del mando: sale de la app (la llama el envoltorio de Android TV)
+    window.atrasTV = () => false;
+    // Que la tele no se apague durante la partida (puente del envoltorio de Android TV)
+    try { if (window.TeleTV && TeleTV.pantallaEncendida) TeleTV.pantallaEncendida(true); } catch (e) { /* nada */ }
+  }
   botonReiniciar.addEventListener('contextmenu', (e) => e.preventDefault());
   document.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('resize', ajustarRejilla);

@@ -111,3 +111,8 @@ button { font: inherit; border: 0; background: none; padding: 0; cursor: pointer
 @media (prefers-reduced-motion: reduce) {
   .bolsa, .dedo, .actual.baila svg, .girar svg { animation: none; }
 }
+
+/* ---------- Modo tele (mando a distancia) ---------- */
+.modo-tv .dedo { display: none; }
+.modo-tv .foco-tv { outline: 1.2vmin solid #FFB020; outline-offset: .4vmin; }
+.modo-tv .escenario.foco-tv { outline-offset: -1.4vmin; }
