@@ -19,3 +19,8 @@ Sustituye a la bolsa de figuras recortadas: 36 monstruos (6 formas × 6 colores)
 ## Ficheros
 `index.html`, `estilos.css`, `app.js` (lógica), `monstruos.js` (dibujo de las figuras en SVG), `sw.js` (sin conexión), `manifest.webmanifest`, `iconos/`.
 Al cambiar algo: subir `?v=N` en `index.html` y `VERSION` en `sw.js`.
+
+## App para Android TV (`android-tv/`)
+Envoltorio WebView que abre la web en modo tele (`?tv=1`): **OK** saca figura, las **flechas** van al sonido y a reiniciar (mantener OK 1,5 s), **Atrás** sale.
+Solo puede abrir `https://clbrs.github.io/bingo-monstruos/`. Se compila sin Gradle con `construir.py` (SDK build-tools 35, JDK 17);
+el almacén de firma se crea fuera del repositorio y no se sube nunca.
