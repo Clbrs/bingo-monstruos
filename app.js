@@ -380,17 +380,25 @@
       if (k === 'ArrowLeft' || k === 'ArrowUp') { e.preventDefault(); if (!okPulsado) { foco = Math.max(0, foco - 1); pintarFoco(); } return; }
       if (k !== 'Enter' && k !== ' ' && k !== 'MediaPlayPause') return;
       e.preventDefault();
+      if (foco === 2) {
+        // Al mantener OK, Android TV manda una ráfaga de «pulsar/soltar»: mientras sigan llegando
+        // pulsaciones seguidas (menos de 450 ms entre ellas) cuenta como mantener pulsado.
+        okPulsado = true;
+        clearTimeout(soltarReinicio);
+        if (!inicioPulsado) { ctx(); empezarPulsado(e); }
+        return;
+      }
       if (e.repeat || okPulsado) return;   // mantener OK no repite la acción
       okPulsado = true;
       ctx();
       if (foco === 0) tirar();
-      else if (foco === 1) alternarSonido();
-      else empezarPulsado(e);
+      else alternarSonido();
     });
+    let soltarReinicio = 0;
     document.addEventListener('keyup', (e) => {
       if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'MediaPlayPause') return;
       okPulsado = false;
-      if (foco === 2) cancelarPulsado();
+      if (foco === 2) { clearTimeout(soltarReinicio); soltarReinicio = setTimeout(cancelarPulsado, 450); }
     });
     // «Atrás» del mando: sale de la app (la llama el envoltorio de Android TV)
     window.atrasTV = () => false;
